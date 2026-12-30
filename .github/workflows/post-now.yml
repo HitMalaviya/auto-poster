@@ -1,0 +1,32 @@
+name: Post now
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview only, post nothing
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: post-now
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python post.py ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          PAGE_TOKEN: ${{ secrets.PAGE_TOKEN }}
+          PAGE_ID: ${{ secrets.PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      - name: Save what was posted
+        if: always() && !inputs.dry_run
+        run: |
+          git config user.name "poster-bot"
+          git config user.email "poster-bot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "Update post history" && git push)
