@@ -8,7 +8,7 @@ on:
         default: true
 permissions:
   contents: write
-concurrency: post-now
+concurrency: post-now-2
 jobs:
   post:
     runs-on: ubuntu-latest
